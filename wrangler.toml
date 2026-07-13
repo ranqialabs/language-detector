@@ -1,4 +1,4 @@
-name = "ada-language-detector"
+name = "language-detector"
 main = "build/worker/shim.mjs"
 compatibility_date = "2025-07-13"
 

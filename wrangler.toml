@@ -1,0 +1,6 @@
+name = "ada-language-detector"
+main = "build/worker/shim.mjs"
+compatibility_date = "2025-07-13"
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"

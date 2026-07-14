@@ -1,10 +1,12 @@
 # language-detector
 
 Cloudflare Worker serverless, escrito em Rust, que detecta o idioma de um texto.
-Você manda uma string, ele responde qual língua é — com nível de confiança.
+Você manda uma string, ele responde qual língua é.
 
-Usa a lib [`whatlang`](https://github.com/greyblake/whatlang-rs) para a detecção,
-compilado para WebAssembly e servido na edge da Cloudflare.
+Usa a lib [`whichlang`](https://github.com/quickwit-oss/whichlang) para a detecção,
+compilado para WebAssembly e servido na edge da Cloudflare. `whichlang` é rápido,
+puro Rust (sem modelo externo pra carregar) e preciso em frases curtas — o caso
+de uso aqui.
 
 ## API
 
@@ -15,34 +17,35 @@ Detecta o idioma do `text` passado na query string.
 **Exemplo**
 
 ```sh
-curl "https://language-detector.ranqia.workers.dev/?text=Bom dia, como você está?"
+curl "https://language-detector.ranqia.workers.dev/?text=best brand gift for mom birthday"
 ```
 
 **Resposta** (`200 OK`)
 
 ```json
 {
-  "lang": "por",
-  "script": "Latin",
-  "confidence": 0.6735248759351894,
-  "is_reliable": false
+  "lang": "en",
+  "lang3": "eng"
 }
 ```
 
-| Campo         | Tipo    | Descrição                                                      |
-| ------------- | ------- | -------------------------------------------------------------- |
-| `lang`        | string  | Código ISO 639-3 do idioma (`por`, `eng`, `spa`, ...)          |
-| `script`      | string  | Sistema de escrita detectado (`Latin`, `Cyrillic`, ...)        |
-| `confidence`  | number  | Confiança da detecção, de 0 a 1                                |
-| `is_reliable` | boolean | `true` se o whatlang considera o resultado confiável           |
+| Campo   | Tipo   | Descrição                                       |
+| ------- | ------ | ----------------------------------------------- |
+| `lang`  | string | Código ISO 639-1 de 2 letras (`en`, `pt`, `es`) |
+| `lang3` | string | Código ISO 639-3 de 3 letras (`eng`, `por`)     |
+
+O `whichlang` sempre retorna um palpite (não há caso "não detectado"), e não
+expõe score de confiança. Texto vazio ou sem sinal linguístico cai no default
+inglês. Idiomas suportados (16): árabe, mandarim, alemão, inglês, francês, hindi,
+italiano, japonês, coreano, holandês, português, russo, espanhol, sueco, turco,
+vietnamita.
 
 **Erros**
 
-| Status | Quando                                            |
-| ------ | ------------------------------------------------- |
-| `400`  | Falta o parâmetro `text` ou está vazio            |
-| `405`  | Método diferente de `GET`                         |
-| `422`  | Não foi possível detectar o idioma (ex.: símbolos)|
+| Status | Quando                                 |
+| ------ | -------------------------------------- |
+| `400`  | Falta o parâmetro `text` ou está vazio |
+| `405`  | Método diferente de `GET`              |
 
 ## Desenvolvimento local
 
@@ -73,4 +76,3 @@ O código Rust (`src/lib.rs`) compila para um módulo WebAssembly via
 [`worker-build`](https://github.com/cloudflare/workers-rs). A Cloudflare gera
 um shim JavaScript (`build/worker/shim.mjs`) que carrega esse Wasm e chama o
 handler `fetch` a cada requisição HTTP.
-```

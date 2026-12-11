@@ -1,0 +1,27 @@
+# Checks the issue titles and the commit titles on main of this repository.
+# The rules live in https://github.com/ranqialabs/.github/blob/main/CONTRIBUTING.md
+name: Conventions
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  issue:
+    name: Issue
+    if: github.event_name == 'issues'
+    uses: ranqialabs/.github/.github/workflows/issue-title.yml@main
+    permissions:
+      issues: write
+
+  main:
+    name: Main
+    if: github.event_name == 'push'
+    uses: ranqialabs/.github/.github/workflows/main-commit-title.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
